@@ -1,0 +1,172 @@
+- Class: meta
+  Course: STEP0042
+  Lesson: FlippedCoding4
+  Author: Ine Steenmans
+  Type: Standard
+  Organization: UCL STEaPP (structure after the swirldev Exploratory Data Analysis course, GNU GPL v3)
+  Version: '1'
+- Class: text
+  Output: 'In this lesson you fit and read regressions in R, at your own pace. It goes over what we did in Sessions 17 and 18, then adds two things we only touched on: what the intercept means when x cannot be zero, and how a column of categories becomes rows in the table. It takes about 30 minutes, and it is Part A1 of Task 4.'
+- Class: text
+  Output: 'A regression fits the straight line that best describes how one column (the outcome) differs with another (the explanation). Best means the line with the smallest total of squared misses: least squares. R does the arithmetic. Your job is to choose the model and read what it says.'
+- Class: text
+  Output: The same rule as FlippedCoding3. Most steps name the pieces without showing you the finished line. Write it yourself. A wrong attempt gets a hint; after a second wrong attempt you can type skip() to see the answer. The point is the writing, not the copying.
+- Class: cmd_question
+  Output: Load the tidyverse. The Conflicts block that prints is a notice, not an error.
+  CorrectAnswer: library(tidyverse)
+  AnswerTests: any_of_exprs('library(tidyverse)', 'library(dplyr)')
+  Hint: Type library(tidyverse) exactly like that.
+- Class: cmd_question
+  Output: Load the gapminder package. If R says there is no package called gapminder, type install.packages("gapminder") first, then this line again.
+  CorrectAnswer: library(gapminder)
+  AnswerTests: omnitest(correctExpr='library(gapminder)')
+  Hint: Type library(gapminder).
+- Class: text
+  Output: 'Part 1: the line from Session 17, one step at a time. A regression across countries should count each country once, so we keep one year, 2007, and put GDP in thousands of dollars, so the slope reads per $1,000.'
+- Class: cmd_question
+  Output: 'Make gap07: the gapminder rows for 2007 only, using filter() and a double equals sign.'
+  CorrectAnswer: gap07 <- filter(gapminder, year == 2007)
+  AnswerTests: any_of_exprs('gap07 <- filter(gapminder, year == 2007)', 'gap07 <- gapminder %>% filter(year == 2007)', 'gap07 <- gapminder |> filter(year == 2007)', 'gap07 <- filter(gapminder, year == 2007L)')
+  Hint: gap07 <- filter(gapminder, year == 2007)
+- Class: cmd_question
+  Output: Now add a column gdp_k to gap07, equal to gdpPercap divided by 1000. The verb for a new column is mutate(), and the result goes back into gap07.
+  CorrectAnswer: gap07 <- mutate(gap07, gdp_k = gdpPercap / 1000)
+  AnswerTests: any_of_exprs('gap07 <- mutate(gap07, gdp_k = gdpPercap / 1000)', 'gap07 <- gap07 %>% mutate(gdp_k = gdpPercap / 1000)', 'gap07 <- gap07 |> mutate(gdp_k = gdpPercap / 1000)', 'gap07 <- mutate(gap07, gdp_k = gdpPercap/1000)')
+  Hint: gap07 <- mutate(gap07, gdp_k = gdpPercap / 1000)
+- Class: cmd_question
+  Output: Check the number of rows. It should be one per country.
+  CorrectAnswer: nrow(gap07)
+  AnswerTests: omnitest(correctExpr='nrow(gap07)')
+  Hint: nrow(gap07)
+- Class: text
+  Output: '142. The function for a regression is lm(), for linear model. Its first argument is a formula: the outcome, a tilde (~), then the explanation. Read the tilde as is modelled by. lifeExp ~ gdp_k reads: life expectancy is modelled by GDP per person. The second argument is the table, data = gap07.'
+- Class: cmd_question
+  Output: Fit the model and keep it in an object called model1. Outcome lifeExp on the left of the tilde, gdp_k on the right, data = gap07.
+  CorrectAnswer: model1 <- lm(lifeExp ~ gdp_k, data = gap07)
+  AnswerTests: any_of_exprs('model1 <- lm(lifeExp ~ gdp_k, data = gap07)', 'model1 <- lm(lifeExp ~ gdp_k, gap07)', 'model1 <- lm(formula = lifeExp ~ gdp_k, data = gap07)', 'model1 <- lm(data = gap07, lifeExp ~ gdp_k)', 'model1 <- lm(data = gap07, formula = lifeExp ~ gdp_k)', 'model1 = lm(lifeExp ~ gdp_k, data = gap07)', 'model1 <- gap07 %>% lm(lifeExp ~ gdp_k, data = .)')
+  Hint: model1 <- lm(lifeExp ~ gdp_k, data = gap07)
+- Class: text
+  Output: Nothing printed. The model is stored in model1, like any other object, so you can ask it questions.
+- Class: cmd_question
+  Output: 'The quickest question: the two numbers that define the line. The function is coef(), with the model inside the brackets.'
+  CorrectAnswer: coef(model1)
+  AnswerTests: omnitest(correctExpr='coef(model1)')
+  Hint: coef(model1)
+- Class: text
+  Output: 'Intercept 59.57, slope 0.637. In words: comparing countries in 2007, those with $1,000 more GDP per person had life expectancies about 0.64 years longer, on average. Comparing, in units, on average. Not: adding $1,000 to a country adds 0.64 years. The table compares countries as they are; it does not show what happens when one changes.'
+- Class: cmd_question
+  Output: Now the full table. The function is summary(), with model1 inside.
+  CorrectAnswer: summary(model1)
+  AnswerTests: omnitest(correctExpr='summary(model1)')
+  Hint: summary(model1)
+- Class: text
+  Output: 'Read it in the five steps. 1: which model, how many rows? The Call line, and 140 degrees of freedom plus the two estimates: 142 rows. 2: the slope, gdp_k 0.63713, positive. 3: how sure? The standard error is 0.058 and the p-value is tiny, with three stars. 4: how much does it explain? Multiple R-squared 0.4606: under half the spread. 5: one sentence, direction, size, how sure, and what it does not say.'
+- Class: cmd_question
+  Output: The stars are blunt. A range of plausible slopes says more. The function is confint(), with the model inside.
+  CorrectAnswer: confint(model1)
+  AnswerTests: omnitest(correctExpr='confint(model1)')
+  Hint: confint(model1)
+- Class: text
+  Output: 0.52 to 0.75 years per $1,000. The range does not include zero, so we can be fairly sure the slope is positive in these data. How sure we are about the size is a different question from whether GDP causes anything.
+- Class: text
+  Output: 'Every country has a predicted value on the line and a residual: the real value minus the predicted one. fitted() and resid() give them, one per row, in the same order as the table.'
+- Class: cmd_question
+  Output: 'Add both to gap07 in one mutate(): a column predicted equal to fitted(model1), and a column residual equal to resid(model1). Separate the two with a comma, and put the result in gap07_fit.'
+  CorrectAnswer: gap07_fit <- mutate(gap07, predicted = fitted(model1), residual = resid(model1))
+  AnswerTests: any_of_exprs('gap07_fit <- mutate(gap07, predicted = fitted(model1), residual = resid(model1))', 'gap07_fit <- gap07 %>% mutate(predicted = fitted(model1), residual = resid(model1))', 'gap07_fit <- gap07 |> mutate(predicted = fitted(model1), residual = resid(model1))')
+  Hint: gap07_fit <- mutate(gap07, predicted = fitted(model1), residual = resid(model1))
+- Class: cmd_question
+  Output: Who sits furthest above the line? Sort gap07_fit by residual, largest first. You met the verb for sorting, and the helper for largest first, in Session 7.
+  CorrectAnswer: arrange(gap07_fit, desc(residual))
+  AnswerTests: any_of_exprs('arrange(gap07_fit, desc(residual))', 'gap07_fit %>% arrange(desc(residual))', 'gap07_fit |> arrange(desc(residual))', 'arrange(gap07_fit, -residual)')
+  Hint: arrange(gap07_fit, desc(residual))
+- Class: text
+  Output: 'Vietnam, Albania and Costa Rica, 13.1 years above the line, then Cuba at 13.0: countries with strong public health at modest incomes. At the other end, Swaziland is 22.8 years below. A residual is not an error to delete; it is a question to ask. The United States, at $43,000, lives 8.7 years shorter than the line predicts; Cuba, at $9,000, lives as long. A large residual is often where the interesting policy story is.'
+- Class: text
+  Output: 'Part 2: what the intercept means. The intercept is where the line meets x = 0. In model1 that is a country with $0 GDP per person, which does not exist, but at least zero dollars is near the data. Sometimes zero is very far away.'
+- Class: cmd_question
+  Output: 'Make am: the rows for the continent Americas, every year.'
+  CorrectAnswer: am <- filter(gapminder, continent == "Americas")
+  AnswerTests: any_of_exprs('am <- filter(gapminder, continent == "Americas")', 'am <- gapminder %>% filter(continent == "Americas")', 'am <- gapminder |> filter(continent == "Americas")')
+  Hint: am <- filter(gapminder, continent == "Americas") with the name in quotes.
+- Class: cmd_question
+  Output: Fit a model of lifeExp on year for am, and call it model_am.
+  CorrectAnswer: model_am <- lm(lifeExp ~ year, data = am)
+  AnswerTests: any_of_exprs('model_am <- lm(lifeExp ~ year, data = am)', 'model_am <- lm(lifeExp ~ year, am)', 'model_am <- lm(formula = lifeExp ~ year, data = am)', 'model_am <- lm(data = am, lifeExp ~ year)', 'model_am <- lm(data = am, formula = lifeExp ~ year)', 'model_am = lm(lifeExp ~ year, data = am)', 'model_am <- am %>% lm(lifeExp ~ year, data = .)')
+  Hint: model_am <- lm(lifeExp ~ year, data = am)
+- Class: cmd_question
+  Output: Look at its two numbers.
+  CorrectAnswer: coef(model_am)
+  AnswerTests: omnitest(correctExpr='coef(model_am)')
+  Hint: coef(model_am)
+- Class: text
+  Output: 'A slope of 0.368: across the Americas, each year went with about 0.37 more years of life expectancy, on average, or nearly four years per decade. And an intercept of minus 663. That is the predicted life expectancy in the year 0, two thousand years before the data starts. It is arithmetic, not a finding. The line was never meant to go there.'
+- Class: text
+  Output: The fix is to measure x from somewhere meaningful. If we count years since 1952, the first year in the data, then x = 0 means 1952, and the intercept becomes the predicted life expectancy in 1952.
+- Class: cmd_question
+  Output: Add a column yrs to am, equal to year minus 1952, and put the result back in am.
+  CorrectAnswer: am <- mutate(am, yrs = year - 1952)
+  AnswerTests: any_of_exprs('am <- mutate(am, yrs = year - 1952)', 'am <- am %>% mutate(yrs = year - 1952)', 'am <- am |> mutate(yrs = year - 1952)', 'am <- mutate(am, yrs = year-1952)')
+  Hint: am <- mutate(am, yrs = year - 1952)
+- Class: cmd_question
+  Output: Fit the model again with yrs in place of year, and call it model_am2.
+  CorrectAnswer: model_am2 <- lm(lifeExp ~ yrs, data = am)
+  AnswerTests: any_of_exprs('model_am2 <- lm(lifeExp ~ yrs, data = am)', 'model_am2 <- lm(lifeExp ~ yrs, am)', 'model_am2 <- lm(formula = lifeExp ~ yrs, data = am)', 'model_am2 <- lm(data = am, lifeExp ~ yrs)', 'model_am2 <- lm(data = am, formula = lifeExp ~ yrs)', 'model_am2 = lm(lifeExp ~ yrs, data = am)', 'model_am2 <- am %>% lm(lifeExp ~ yrs, data = .)')
+  Hint: model_am2 <- lm(lifeExp ~ yrs, data = am)
+- Class: cmd_question
+  Output: Look at its two numbers.
+  CorrectAnswer: coef(model_am2)
+  AnswerTests: omnitest(correctExpr='coef(model_am2)')
+  Hint: coef(model_am2)
+- Class: text
+  Output: 'The slope has not moved: 0.368. The intercept is now 54.5, the line''s estimate for 1952 (the real average that year was 53.3). Same line, same fit, a different place to stand. Moving x changes what the intercept means, never the slope. When you read an intercept, first ask what x = 0 is.'
+- Class: text
+  Output: 'Part 3: categories in a regression. In Session 18 we added continent and got four rows, one for each continent except Africa. Here is why, with the simplest possible model: life expectancy and continent alone.'
+- Class: cmd_question
+  Output: Fit lifeExp on continent for gap07, and call it model_c.
+  CorrectAnswer: model_c <- lm(lifeExp ~ continent, data = gap07)
+  AnswerTests: any_of_exprs('model_c <- lm(lifeExp ~ continent, data = gap07)', 'model_c <- lm(lifeExp ~ continent, gap07)', 'model_c <- lm(formula = lifeExp ~ continent, data = gap07)', 'model_c <- lm(data = gap07, lifeExp ~ continent)', 'model_c <- lm(data = gap07, formula = lifeExp ~ continent)', 'model_c = lm(lifeExp ~ continent, data = gap07)', 'model_c <- gap07 %>% lm(lifeExp ~ continent, data = .)')
+  Hint: model_c <- lm(lifeExp ~ continent, data = gap07)
+- Class: cmd_question
+  Output: Look at its numbers.
+  CorrectAnswer: coef(model_c)
+  AnswerTests: omnitest(correctExpr='coef(model_c)')
+  Hint: coef(model_c)
+- Class: text
+  Output: 'Five numbers for five continents. R picks one continent as the baseline, the first in the alphabet, Africa, and the intercept is the baseline''s average: 54.8 years. Every other row is a difference from Africa: Americas 18.8 years longer, Asia 15.9, Europe 22.8, Oceania 25.9.'
+- Class: cmd_question
+  Output: Check it the dplyr way. Group gap07 by continent, then summarise the mean of lifeExp. Use the pipe.
+  CorrectAnswer: gap07 %>% group_by(continent) %>% summarise(mean(lifeExp))
+  AnswerTests: any_of_exprs('gap07 %>% group_by(continent) %>% summarise(mean(lifeExp))', 'gap07 %>% group_by(continent) %>% summarise(m = mean(lifeExp))', 'gap07 %>% group_by(continent) %>% summarise(mean_life = mean(lifeExp))', 'gap07 %>% group_by(continent) %>% summarize(mean(lifeExp))', 'gap07 |> group_by(continent) |> summarise(mean(lifeExp))', 'summarise(group_by(gap07, continent), mean(lifeExp))')
+  Hint: gap07 %>% group_by(continent) %>% summarise(mean(lifeExp))
+- Class: text
+  Output: 'Africa 54.8; Europe 77.6, which is 54.8 + 22.8. A regression on a column of categories is a table of group averages, written as differences from one of them. That is why there is no Africa row: Africa is the intercept. Change the baseline and every row changes, but none of the averages do.'
+- Class: text
+  Output: 'Part 4: putting the two together, as in Session 18. With continent in the model, the slope for gdp_k compares countries in the same continent.'
+- Class: cmd_question
+  Output: Fit lifeExp on gdp_k plus continent for gap07, and call it model2. The explanations are joined with a plus sign.
+  CorrectAnswer: model2 <- lm(lifeExp ~ gdp_k + continent, data = gap07)
+  AnswerTests: any_of_exprs('model2 <- lm(lifeExp ~ gdp_k + continent, data = gap07)', 'model2 <- lm(lifeExp ~ gdp_k + continent, gap07)', 'model2 <- lm(formula = lifeExp ~ gdp_k + continent, data = gap07)', 'model2 <- lm(data = gap07, lifeExp ~ gdp_k + continent)', 'model2 <- lm(data = gap07, formula = lifeExp ~ gdp_k + continent)', 'model2 = lm(lifeExp ~ gdp_k + continent, data = gap07)', 'model2 <- gap07 %>% lm(lifeExp ~ gdp_k + continent, data = .)', 'model2 <- lm(lifeExp ~ continent + gdp_k, data = gap07)', 'model2 <- lm(lifeExp ~ continent + gdp_k, gap07)')
+  Hint: model2 <- lm(lifeExp ~ gdp_k + continent, data = gap07)
+- Class: cmd_question
+  Output: Look at its numbers.
+  CorrectAnswer: coef(model2)
+  AnswerTests: omnitest(correctExpr='coef(model2)')
+  Hint: coef(model2)
+- Class: text
+  Output: 'gdp_k is now 0.347, about half of 0.637. Comparing countries in the same continent, $1,000 more GDP per person went with about 0.35 more years. Both numbers are true; they answer different questions. Neither is the effect of making a country richer, because neither holds constant the rivals that are not in the table: schooling, clean water, disease, history.'
+- Class: text
+  Output: 'One last question, which is the question in Part B of Task 4: what would have to be true for a coefficient like this to be evidence of a cause? The arrow would have to run from GDP to health, not the other way. Nothing left out of the model could drive both. And countries would have to be a fair stand-in for the people in them. A regression can measure an arrow. It cannot, on its own, tell you which way it points or why it is there.'
+- Class: text
+  Output: The moves. filter() and mutate() to get the rows and units you want; lm(outcome ~ explanation, data = table) to fit; coef(), summary() and confint() to read; fitted() and resid() to find the cases worth asking about; + another column to hold a rival constant; and, before every intercept, the question of what x = 0 means. Task 4 is those moves on 1952.
+- Class: figure
+  Output: This lesson is complete. Generate the code that shows you completed it.
+  Figure: finalcode.R
+  FigureType: new
+- Class: cmd_question
+  Output: Write your 8-digit UCL student number into completioncode(). For example, if your number were 12345678, you would type completioncode(12345678). Then take a screenshot that shows the command and the code it prints, for Task 4.
+  CorrectAnswer: completioncode(00000000)
+  AnswerTests: expr_uses_func("completioncode")
+  Hint: Type completioncode(YOURSTUDENTNUMBER), replacing the text with your actual student number.
+- Class: text
+  Output: Save that screenshot as StudentNumber_CA4_swirl.png for your Task 4 submission. Well done.
